@@ -1,5 +1,7 @@
 # AndroidAiRC
 
+**English** · [简体中文](README.zh-CN.md)
+
 AndroidAiRC is a self-hosted remote control toolkit for AI agents. It connects Codex or another MCP client to one paired Android device through your HTTPS relay. It supports Android 11 and later.
 
 | Mode | Capabilities | Requires |
