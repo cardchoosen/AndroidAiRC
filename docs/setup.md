@@ -22,7 +22,7 @@ Sign the release APK with your signing key before installing it. Keep that key f
 ## Pair the phone and configure Codex
 
 1. Create `~/.config/android-assist/config.json` on the controller with `{"url":"https://example.com/phone-control","token":"YOUR_OPERATOR_TOKEN"}`. Set file permissions to `0600`.
-2. Run `python3 controller.py pair` for a short-lived pairing code. Install the signed APK, enter your relay URL and pairing code, enable AndroidAiRC under Accessibility, and turn on **允许远程协助**. Keep the screen on and unlocked during UI control.
+2. Run `python3 controller.py pair` for a short-lived pairing code. Install the signed APK, enter your relay URL and pairing code, enable AndroidAiRC under Accessibility, and turn on **允许远程协助**. The phone remembers its pairing across restarts and opens the control page automatically. Keep the screen on and unlocked during UI control.
 3. Register the MCP server and link the skill. Open a new Codex session to load them.
 
 ```sh
@@ -32,7 +32,11 @@ ln -s "$PWD/skills/android-airc" "$HOME/.codex/skills/android-airc"
 python3 controller.py status
 ```
 
+To switch phones or relays, select **重新配对** from the control page. A confirmed reset frees the old relay's pairing slot and returns the phone to the pairing page. If the relay is unavailable, the app can clear its local record. Use `python3 controller.py revoke` on the controller before reusing that relay, then generate a new pairing code.
+
 ## Optional device administration
+
+Open **高级设置** on the phone for ADB and Root.
 
 - **ADB.** Authorize the controller through Android's developer options. Enter the active debugging connection port in the app and enable **允许 ADB 隧道**. To connect from a terminal, start `python3 controller.py adb-tunnel`, then run `adb connect 127.0.0.1:15555` in another shell. Wireless debugging availability depends on the phone and network.
 - **Root.** On an already rooted phone, enable **允许 Root 操作** and grant AndroidAiRC access in the root manager. Run `python3 controller.py root-status` to verify.

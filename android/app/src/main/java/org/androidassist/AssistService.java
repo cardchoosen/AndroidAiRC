@@ -137,8 +137,7 @@ public final class AssistService extends AccessibilityService {
             if (error instanceof Api.Failure && ((Api.Failure) error).status == 401) {
                 active = null;
                 closeAdb();
-                getSharedPreferences("device", MODE_PRIVATE).edit()
-                        .remove("token").remove("adb_port").remove("root_enabled").putBoolean("remote_enabled", false).apply();
+                DevicePairing.clear(getSharedPreferences("device", MODE_PRIVATE), session.token);
                 notify.accept("配对已撤销，请重新配对。");
                 return;
             }

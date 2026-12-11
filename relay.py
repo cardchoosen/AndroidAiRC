@@ -83,6 +83,11 @@ class Relay:
             if path.startswith("/phone/"):
                 if not bearer or not hmac.compare_digest(digest(bearer), self.phone):
                     return 401, {"error": "phone_unauthorized"}
+                if path == "/phone/pairing-status":
+                    return 200, {"paired": True}
+                if path == "/phone/unpair":
+                    self.revoke_phone()
+                    return 200, {"paired": False}
                 if path.startswith("/phone/adb/"):
                     return self.adb_exchange("phone", path.rsplit("/", 1)[1], body)
                 if path in {"/phone/listen", "/phone/unlisten"} or (path == "/phone/result" and "listener" in body):
@@ -99,17 +104,7 @@ class Relay:
                 self.attempts.clear()
                 return 200, {"code": code, "expires_in": 600}
             if path == "/operator/revoke":
-                self.state_path.unlink(missing_ok=True)
-                self.phone = ""
-                self.pairing = None
-                self.allowed = False
-                self.expires = self.seen = 0
-                self.listener = None
-                self.listener_seen = 0
-                self.retired_listeners.clear()
-                self.close_adb()
-                self.drop_root_apk()
-                self.lock.notify_all()
+                self.revoke_phone()
                 return 200, {"revoked": True}
             if path == "/operator/apk":
                 if not self.apk or not self.apk.is_file():
@@ -131,6 +126,19 @@ class Relay:
             if path == "/operator/action":
                 return self.action(body, now)
             return 404, {"error": "unknown_endpoint"}
+
+    def revoke_phone(self):
+        self.state_path.unlink(missing_ok=True)
+        self.phone = ""
+        self.pairing = None
+        self.allowed = False
+        self.expires = self.seen = 0
+        self.listener = None
+        self.listener_seen = 0
+        self.retired_listeners.clear()
+        self.close_adb()
+        self.drop_root_apk()
+        self.lock.notify_all()
 
     def drop_root_apk(self):
         if self.root_apk:

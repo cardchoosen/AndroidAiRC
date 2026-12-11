@@ -52,6 +52,23 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(self.relay.dispatch("/phone/stop", token, {})[0], 200)
         self.assertEqual(self.relay.dispatch("/operator/action", "operator", body)[0], 409)
 
+    def test_phone_can_release_pairing_and_pair_again(self):
+        old = self.pair()
+        self.assertEqual(self.relay.dispatch("/phone/pairing-status", old, {}), (200, {"paired": True}))
+        self.assertFalse(self.relay.dispatch("/operator/status", "operator", {})[1]["authorized"])
+        self.assertEqual(self.relay.dispatch("/phone/unpair", "bad", {})[0], 401)
+        self.relay.dispatch("/phone/start", old, {})
+        self.assertTrue(self.relay.dispatch("/operator/status", "operator", {})[1]["authorized"])
+        self.assertEqual(self.relay.dispatch("/phone/unpair", old, {}), (200, {"paired": False}))
+        self.assertFalse(self.state.exists())
+        status = self.relay.dispatch("/operator/status", "operator", {})[1]
+        self.assertFalse(status["paired"])
+        self.assertFalse(status["authorized"])
+        new = self.pair()
+        self.assertNotEqual(old, new)
+        self.assertEqual(self.relay.dispatch("/phone/pairing-status", old, {})[0], 401)
+        self.assertEqual(self.relay.dispatch("/phone/pairing-status", new, {})[0], 200)
+
     def test_revoke_and_temporary_download(self):
         token = self.pair()
         code, apk = self.relay.dispatch("/operator/apk", "operator", {})
