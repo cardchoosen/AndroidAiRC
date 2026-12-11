@@ -1,0 +1,18 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+android {
+    namespace 'org.androidassist'
+    compileSdk 36
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    defaultConfig {
+        applicationId 'org.androidassist'
+        minSdk 30
+        targetSdk 36
+        versionCode 5
+        versionName '0.4.1'
+    }
+}
