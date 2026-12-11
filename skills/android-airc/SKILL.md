@@ -1,9 +1,11 @@
 ---
 name: android-airc
-description: Control the owner's paired phone with AndroidAiRC. Use for Android app navigation, UI interaction, and authorized device management through optional ADB or Root.
+description: Set up AndroidAiRC and control the owner's paired Android. Use for app navigation, UI interaction, and authorized ADB or Root operations.
 ---
 
-Call `phone_status` first. If standing access is available, start the requested task. Otherwise ask the owner to enable **允许远程协助** in AndroidAiRC. Pick the least privileged mode that can complete the task.
+For installation, pairing, or MCP configuration, follow the [setup guide](../../docs/setup.md). The owner completes the Android permission prompts.
+
+For phone operations, call `phone_status` first. If standing access is available, start the requested task. Otherwise ask the owner to enable **允许远程协助** in AndroidAiRC. Pick the least privileged mode that can complete the task.
 
 ## Standard mode
 
